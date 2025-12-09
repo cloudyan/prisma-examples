@@ -36,7 +36,7 @@ export class AppController {
       }
       : {};
 
-    return this.prismaService.extendedPrismaClient().post.findMany({
+    return this.prismaService.post.findMany({
       where: {
         published: true,
         ...or,
@@ -52,12 +52,12 @@ export class AppController {
 
   @Get('users')
   async getAllUsers(): Promise<UserModel[]> {
-    return this.prismaService.extendedPrismaClient().user.findMany();
+    return this.prismaService.user.findMany();
   }
 
   @Get('user/:id/drafts')
   async getDraftsByUser(@Param('id') id: string): Promise<PostModel[]> {
-    return this.prismaService.extendedPrismaClient().post.findMany({
+    return this.prismaService.post.findMany({
       where: { authorId: Number(id), published: false },
     });
   }
@@ -67,7 +67,7 @@ export class AppController {
     @Body() postData: { title: string; content?: string; authorEmail: string },
   ): Promise<PostModel> {
     const { title, content, authorEmail } = postData;
-    return this.prismaService.extendedPrismaClient().post.create({
+    return this.prismaService.post.create({
       data: {
         title,
         content,
@@ -90,7 +90,7 @@ export class AppController {
     const postData = userData.posts?.map((post) => {
       return { title: post?.title, content: post?.content };
     });
-    return this.prismaService.extendedPrismaClient().user.create({
+    return this.prismaService.user.create({
       data: {
         name: userData?.name,
         email: userData.email,
@@ -104,7 +104,6 @@ export class AppController {
   @Put('publish/:id')
   async togglePublishPost(@Param('id') id: string): Promise<PostModel> {
     const postData = await this.prismaService
-      .extendedPrismaClient()
       .post.findUnique({
         where: { id: Number(id) },
         select: {
@@ -112,7 +111,7 @@ export class AppController {
         },
       });
 
-    return this.prismaService.extendedPrismaClient().post.update({
+    return this.prismaService.post.update({
       where: { id: Number(id) || undefined },
       data: { published: !postData?.published },
     });
@@ -121,13 +120,12 @@ export class AppController {
   @Delete('post/:id')
   async deletePost(@Param('id') id: string): Promise<PostModel> {
     return this.prismaService
-      .extendedPrismaClient()
       .post.delete({ where: { id: Number(id) } });
   }
 
   @Put('/post/:id/views')
   async incrementPostViewCount(@Param('id') id: string): Promise<PostModel> {
-    return this.prismaService.extendedPrismaClient().post.update({
+    return this.prismaService.post.update({
       where: { id: Number(id) },
       data: {
         viewCount: {
